@@ -18,7 +18,7 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 - References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
 - The company name in licence files, copyright and SPDX lines, package metadata and the README is now Lufox Digital GmbH (formerly Netresearch DTT GmbH), with links to <https://www.lufox.de/>. Package names and repository URLs are unchanged.
 - `scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from the origin remote's host, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
-- `scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+- `scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml`: as a warning when no CI job runs the shipped checkpoints, and as a Level 3 failure when one does. It also counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
 - The Python sources pass the ty type checker with zero diagnostics: a
   `ty.toml` names the scripts' and eval runners' import roots, and a local
   pre-commit hook runs `uvx ty check`.
