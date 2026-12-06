@@ -11,6 +11,24 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-06
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The company name in licence files, copyright and SPDX lines, package metadata and the README is now Lufox Digital GmbH (formerly Netresearch DTT GmbH), with links to <https://www.lufox.de/>. Package names and repository URLs are unchanged.
+- `scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from the origin remote's host, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
+- `scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+- The Python sources pass the ty type checker with zero diagnostics: a
+  `ty.toml` names the scripts' and eval runners' import roots, and a local
+  pre-commit hook runs `uvx ty check`.
+- `modernize_loop.py` `infection-diff` (PR mode) no longer gates on an MSI threshold: it zeroes `--min-msi`/`--min-covered-msi`, passes `--with-uncovered`, reads `stats.escapedCount` and `stats.notCoveredCount` from Infection's JSON log (`--logger-json`, Infection 0.35.11 or later) and fails on any escaped or not covered mutant in the changed lines. A run without a log passes only when Infection reported that the diff holds no source line; "No source code from the diff was executed" (no test ran a line of the changed files, as for a new class without a test) fails. The MSI thresholds gate the scheduled full run only. A run that generates no mutant from the changed lines (an abstract method signature beside tested code, say) fails as well, and the text report of an earlier run is removed before the run so it cannot answer for it. A diff of declarations only fails too; the reference keeps the mutation job out of the required checks so a reviewer can confirm such a diff in writing and merge past the red job.
+
+### Fixed
+
+- `references/mutation-testing.md`: the legacy baseline example no longer passes `--only-covered`, which Infection removed in 0.31; MSI is described as it is since 0.31; a "Generation scope" section states when a diff run uses `--git-diff-lines` and when a wider selection is right.
+- `templates/github-actions/php-modernization.yml` sets up PHP with `coverage: pcov` instead of `coverage: none`. Without a coverage driver Infection stops before mutating anything, so in a project with Infection installed the template's `infection-diff` result failed in every pull request that changes a source file. The orchestrator steps also set `pipefail`, so a failing gate now fails the job instead of being hidden by `tee`. The verifier steps set `pipefail` too, and the reporting steps run under `!cancelled()`, so a failing verifier still produces the SARIF upload, the orchestrator run and the PR summary comment; that comment step no longer stops on the verifier's exit 1, which it previously did exactly when there were failures to report. Those steps are skipped after a setup failure, the SARIF upload runs only for a complete SARIF document, and the PR comment is one marked comment of the workflow's own (`github-actions[bot]`) updated on every push and skipped for pull requests from forks.
+
 ## [1.25.2] - 2026-11-20
 
 ### Added
@@ -281,7 +299,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.2...HEAD
+[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.2...v2.0.0
 [1.25.2]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.1...v1.25.2
 [1.25.1]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.24.3...v1.25.0
