@@ -6,7 +6,7 @@ description: "Use when modernizing PHP code: PHP 8.1-8.5 features, PSR/PHP-FIG/P
 license: "(MIT AND CC-BY-SA-4.0)"
 compatibility: "Requires uv (runs the scripts on Python 3.11 or later), php 8.1+, composer."
 metadata:
-  version: "1.25.2"
+  version: "2.0.0"
   repository: "https://github.com/lufox-digital/php-modernization-skill"
   author: "Lufox Digital GmbH"
 allowed-tools:
