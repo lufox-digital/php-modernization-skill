@@ -322,7 +322,6 @@ return RectorConfig::configure()
         SetList::DEAD_CODE,
         SetList::TYPE_DECLARATION,
         SetList::PRIVATIZATION,
-        SetList::EARLY_RETURN,
         SymfonySetList::SYMFONY_CODE_QUALITY,  // still non-deprecated
     ])
     ->withComposerBased(symfony: true)         // auto-detects Symfony major from composer.lock
@@ -365,7 +364,15 @@ vendor/bin/rector process --clear-cache
 | `SetList::DEAD_CODE` | Remove unused code |
 | `SetList::TYPE_DECLARATION` | Add type declarations |
 | `SetList::PRIVATIZATION` | Make code more private |
-| `SetList::EARLY_RETURN` | Convert to early returns |
+
+Rector 2.9 removed several `SetList` constants. A `rector.php` that still
+lists one of them stops with an undefined-constant error before it processes a
+file:
+
+- `EARLY_RETURN`, `INSTANCEOF` and `IF`: their rules moved into
+  `CODE_QUALITY` (some `IF` rules into `CODING_STYLE`).
+- `PHP_52` to `PHP_86`: use `withPhpSets()` or `withPhpLevel()`.
+- `NAMING` (empty before its removal) and `PHP_POLYFILLS`.
 
 If your installed Rector predates 2.4, the upper `UP_TO_PHP_*` constant
 will be `UP_TO_PHP_84` or lower — check `vendor/rector/rector/src/Set/ValueObject/LevelSetList.php`
@@ -452,6 +459,16 @@ someone adds one — a per-file skip would have looked complete and not been:
     RemoveDefaultValueFromAssignedPropertyRector::class,
 ])
 ```
+
+### phpstan 2.4 crashes Rector 2.8 — require `rector/rector` `^2.9.4`
+
+phpstan 2.4.0 (2026-12-04) makes `rector/rector` 2.8.x fail on every file with
+`array_values(): Argument #1 must be of type array, null given` at
+`phpstan.phar/src/PhpDoc/PhpDocNodeResolver.php:425`. Require
+`"rector/rector": "^2.9.4"` (it needs phpstan `^2.4`): a `~2.8.3` pin keeps the
+crash, and phpstan 2.3.x in the Rector job does not resolve against 2.9.4.
+Rector 2.9 then reports new rules, for example `InlineIfToExplicitIfRector`
+rewriting `defined('TYPO3') || exit('Access denied.');` to an explicit `if`.
 
 ## PHP-CS-Fixer (Coding Style)
 
