@@ -1,0 +1,1 @@
+- `references/static-analysis-tools.md`: phpstan 2.4.0 breaks `rector/rector` 2.8.x on every file with `array_values(): Argument #1 must be of type array, null given`; require `"rector/rector": "^2.9.4"` (a `~2.8.3` pin keeps the crash, a phpstan 2.3.x downgrade does not resolve against Rector 2.9.4), and expect new rule output such as `InlineIfToExplicitIfRector` after the bump.

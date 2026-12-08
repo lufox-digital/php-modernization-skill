@@ -453,6 +453,18 @@ someone adds one — a per-file skip would have looked complete and not been:
 ])
 ```
 
+### phpstan 2.4 crashes Rector 2.8 — require `rector/rector` `^2.9.4`
+
+phpstan 2.4.0 (released 2026-12-04) breaks `rector/rector` 2.8.x: every file
+fails with `array_values(): Argument #1 must be of type array, null given` at
+`phpstan.phar/src/PhpDoc/PhpDocNodeResolver.php:425`. Raise the constraint to
+`"rector/rector": "^2.9.4"`, which requires phpstan `^2.4`. A pin such as
+`~2.8.3` keeps the crash, and holding phpstan at 2.3.x in the Rector job does
+not resolve against Rector 2.9.4. After the bump Rector 2.9 reports new rule
+output, for example `InlineIfToExplicitIfRector` rewriting `defined('TYPO3') ||
+exit('Access denied.');` into an explicit `if` block; review it like any other
+Rector diff.
+
 ## PHP-CS-Fixer (Coding Style)
 
 Enforces coding standards automatically.
