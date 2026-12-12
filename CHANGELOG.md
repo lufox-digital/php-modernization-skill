@@ -11,6 +11,20 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-12
+
+### Added
+
+- `references/static-analysis-tools.md`: phpstan 2.4.0 breaks `rector/rector` 2.8.x on every file with `array_values(): Argument #1 must be of type array, null given`; require `"rector/rector": "^2.9.4"` (a `~2.8.3` pin keeps the crash, a phpstan 2.3.x downgrade does not resolve against Rector 2.9.4), and expect new rule output such as `InlineIfToExplicitIfRector` after the bump; the `rector.php` example drops `SetList::EARLY_RETURN`, which Rector 2.9 removed, and the reference lists every `SetList` constant removed in 2.9.
+
+### Security
+
+- `SKILL.md` starts `introspect.py` in the two-step uv form
+  (`uv python find --system`, then `uv run --python "$PY"`), so a `.venv`
+  in the session's directory can no longer supply the interpreter (CWE-427,
+  lufox-digital/skill-repo-skill#518). `allowed-tools` no longer grants
+  `Bash(uv:*)`, which let any plain `uv run` start without a prompt.
+
 ## [2.0.0] - 2026-12-06
 
 ### Changed
@@ -299,7 +313,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/netresearch/php-modernization-skill/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.2...v2.0.0
 [1.25.2]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.1...v1.25.2
 [1.25.1]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.0...v1.25.1
