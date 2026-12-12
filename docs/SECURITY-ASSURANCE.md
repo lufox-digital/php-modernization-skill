@@ -16,7 +16,7 @@ This document states what a user can expect from this repository in terms of sec
 | Bash wrapper | `skills/php-modernization/scripts/verify-php-project.sh` | Starts the introspector or the verifier with `uv`, or with `python3` when `uv` is missing. |
 | Templates | `skills/php-modernization/templates/composer-scripts.json`, `skills/php-modernization/templates/github-actions/php-modernization.yml` | Copied by the user into their own project and run there. |
 | Output contracts | `schemas/*.schema.json` | Data; not executed. |
-| Contributor tools | `scripts/test_fixtures.py`, `tests/test_scripts.py`, `scripts/verify-harness.sh`, `evals/run-ab-test.sh`, `Build/Scripts/check-plugin-version.sh`, `Build/hooks/pre-push` | In this repository's CI and on contributors' machines. |
+| Contributor tools | `scripts/test_fixtures.py`, `tests/test_scripts.py`, `scripts/verify-harness.sh`, `evals/run-ab-test.sh`, `.pre-commit-config.yaml` | In this repository's CI and on contributors' machines (`.envrc` installs the pre-commit hooks). |
 
 The Python tools use only the Python standard library (`dependencies = []` in their PEP 723 blocks). The repository ships no server component, no container image and no compiled code. The tools store no credentials, open no network connection themselves and handle no user accounts.
 
