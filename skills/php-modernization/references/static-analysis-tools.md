@@ -730,6 +730,40 @@ Before trusting green gates on a complexity refactor:
   against the original, then refactor. A test that only covers the happy path
   cannot protect the fallback you are about to move.
 
+**Decide by measurement: count the mutants the tests miss inside each flagged
+method.** Run Infection with `--with-uncovered`. Without it, lines that no test
+executes produce no mutant, and zero escaped mutants proves nothing about them.
+Then count per method, with its first and last line:
+
+```bash
+rm -f infection-method.json   # a failed run writes no report; do not count an old one
+vendor/bin/infection --filter=src/Order/Pricing.php --with-uncovered \
+  --min-msi=0 --min-covered-msi=0 --logger-json=infection-method.json &&
+jq -c --arg file src/Order/Pricing.php --argjson from 40 --argjson to 95 '
+  def n: map(select((.mutator.originalFilePath | endswith("/" + $file))
+    and .mutator.originalStartLine >= $from and .mutator.originalStartLine <= $to)) | length;
+  {killed: (.killed | n), escaped: (.escaped | n), uncovered: (.uncovered | n),
+   killedByStaticAnalysis: (.killedByStaticAnalysis // [] | n),
+   errored: (.errored | n), timeouted: (.timeouted | n)}
+' infection-method.json
+```
+
+| Result for the method | Action |
+|---|---|
+| `escaped`, `uncovered` and `killedByStaticAnalysis` 0, `killed` above 0 | Refactor, then count again for the changed method and for each new helper: each range must land in this row again. |
+| `escaped`, `uncovered` or `killedByStaticAnalysis` above 0 | No test caught these mutants: add the missing tests first, or accept the finding and give the counts as the reason. |
+| only `errored` or `timeouted` above 0 | No assertion caught anything: read those mutants, then add tests or accept the finding. |
+| all counts 0 | Nothing was measured: the path or line range is wrong, the file is excluded, or the code has nothing to mutate. |
+
+`errored` and `timeouted` mutants count as detected in Infection's score, but no
+assertion caught them: read them before you rely on the first row.
+(`--logger-json` needs Infection 0.35.11; measured with 0.35.12.) In one
+extension, three of 181 complexity and method-length findings met the first row
+and were refactored; the others were accepted with their counts
+([lufox-digital/t3x-nr-llm#1512](https://github.com/lufox-digital/t3x-nr-llm/pull/1512)).
+The count covers results, not cost: review of that pull request still found a
+helper that did far more work on large input, with every mutant killed.
+
 Often the better call is to **accept** subjective complexity findings on
 controller / service / command layers rather than perform a risky extraction.
 Mark them won't-fix in the SAST UI with a short comment explaining why the
