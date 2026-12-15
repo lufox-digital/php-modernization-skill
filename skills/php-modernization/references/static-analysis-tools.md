@@ -741,7 +741,8 @@ vendor/bin/infection --filter=src/Order/Pricing.php --with-uncovered \
 jq -c --arg file src/Order/Pricing.php --argjson from 40 --argjson to 95 '
   def n: map(select((.mutator.originalFilePath | endswith("/" + $file))
     and .mutator.originalStartLine >= $from and .mutator.originalStartLine <= $to)) | length;
-  {killed: (.killed | n), escaped: (.escaped | n), uncovered: (.uncovered | n)}
+  {killed: (.killed | n), escaped: (.escaped | n), uncovered: (.uncovered | n),
+   errored: (.errored | n), timeouted: (.timeouted | n)}
 ' infection-method.json
 ```
 
@@ -749,8 +750,10 @@ jq -c --arg file src/Order/Pricing.php --argjson from 40 --argjson to 95 '
 |---|---|
 | `escaped` 0, `uncovered` 0, `killed` above 0 | Refactor, then run the count again on the changed method and its new helpers: both must still be 0. |
 | `escaped` or `uncovered` above 0 | Add the missing tests first, or accept the finding and give both counts as the reason. |
-| all three 0 | Nothing was measured: the path or line range is wrong, or the file is excluded. |
+| `killed`, `escaped` and `uncovered` all 0 | Nothing was measured: the path or line range is wrong, or the file is excluded. |
 
+`errored` and `timeouted` mutants count as detected in Infection's score, but no
+assertion caught them: read them before you rely on the first row.
 (`--logger-json` needs Infection 0.35.11; measured with 0.35.12.) In one
 extension, three of 181 complexity and method-length findings met the first row
 and were refactored; the others were accepted with their counts
