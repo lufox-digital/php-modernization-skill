@@ -736,6 +736,7 @@ executes produce no mutant, and zero escaped mutants proves nothing about them.
 Then count per method, with its first and last line:
 
 ```bash
+rm -f infection-method.json   # a run that stops early writes no report; jq must not read an old one
 vendor/bin/infection --filter=src/Order/Pricing.php --with-uncovered \
   --min-msi=0 --min-covered-msi=0 --logger-json=infection-method.json
 jq -c --arg file src/Order/Pricing.php --argjson from 40 --argjson to 95 '
@@ -748,9 +749,10 @@ jq -c --arg file src/Order/Pricing.php --argjson from 40 --argjson to 95 '
 
 | Result for the method | Action |
 |---|---|
-| `escaped` 0, `uncovered` 0, `killed` above 0 | Refactor, then run the count again on the changed method and its new helpers: both must still be 0. |
+| `escaped` 0, `uncovered` 0, `killed` above 0 | Refactor, then count again for the changed method and for each new helper: each range must land in this row again. |
 | `escaped` or `uncovered` above 0 | Add the missing tests first, or accept the finding and give both counts as the reason. |
-| `killed`, `escaped` and `uncovered` all 0 | Nothing was measured: the path or line range is wrong, or the file is excluded. |
+| only `errored` or `timeouted` above 0 | No assertion caught anything: read those mutants, then add tests or accept the finding. |
+| all five 0 | Nothing was measured: the path or line range is wrong, the file is excluded, or the code has nothing to mutate. |
 
 `errored` and `timeouted` mutants count as detected in Infection's score, but no
 assertion caught them: read them before you rely on the first row.
