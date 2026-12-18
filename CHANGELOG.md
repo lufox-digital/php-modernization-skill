@@ -15,7 +15,7 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ### Added
 
-- `static-analysis-tools.md`: a measurable criterion for complexity findings (`php:S3776`). Count the escaped and uncovered mutants inside the flagged method with Infection `--with-uncovered`; refactor only when both are zero and at least one mutant was killed.
+- `static-analysis-tools.md`: a measurable criterion for complexity findings (`php:S3776`). Count the escaped, uncovered and `killedByStaticAnalysis` mutants inside the flagged method with Infection `--with-uncovered`; refactor only when all three are zero and at least one mutant was killed, and add the missing tests first otherwise.
 
 ### Fixed
 
