@@ -1,1 +1,0 @@
-- For contributors: `.envrc` removes a `core.hooksPath` of `Build/hooks` only when `pre-commit` is available, so a clone without `pre-commit` keeps its old hooks; a failed `pre-commit install` now prints its message instead of passing silently.

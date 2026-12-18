@@ -11,6 +11,21 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-18
+
+### Added
+
+- `static-analysis-tools.md`: a measurable criterion for complexity findings (`php:S3776`). Count the escaped, uncovered and `killedByStaticAnalysis` mutants inside the flagged method with Infection `--with-uncovered`; refactor only when all three are zero and at least one mutant was killed, and add the missing tests first otherwise.
+
+### Fixed
+
+- For contributors: `.envrc` removes a `core.hooksPath` of `Build/hooks` only when `pre-commit` is available, so a clone without `pre-commit` keeps its old hooks; a failed `pre-commit install` now prints its message instead of passing silently.
+
+### Security
+
+- Evals: the agent image builds on PHP 8.6.1, the PHP security release of
+  2026-12-17. The skill itself is not affected.
+
 ## [2.1.0] - 2026-12-12
 
 ### Added
@@ -313,7 +328,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/netresearch/php-modernization-skill/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.2...v2.0.0
 [1.25.2]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.1...v1.25.2

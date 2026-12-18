@@ -1,1 +1,0 @@
-- `static-analysis-tools.md`: a measurable criterion for complexity findings (`php:S3776`). Count the escaped and uncovered mutants inside the flagged method with Infection `--with-uncovered`; refactor only when both are zero and at least one mutant was killed.
