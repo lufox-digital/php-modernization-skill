@@ -11,15 +11,15 @@
 # /etc/tinyproxy/allow only.
 #
 #   docker build -t php-modernization-evals -f evals/agent.Dockerfile evals
-FROM php:8.6-cli@sha256:f147b01a2bd734fd4e08e17dc2d94af736910522e9e6f7a7e36b404bbfc8859a
+FROM php:8.6-cli@sha256:e07e7ea88a64660705bd6e63c6d2386d56fa8bc969e3d3be1eb2702e287c7903
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates git python3 ripgrep tinyproxy unzip \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f /usr/bin/composer /usr/local/bin/composer
-COPY --from=ghcr.io/astral-sh/uv:latest@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 /uv /uvx /usr/local/bin/
+COPY --from=composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 /usr/bin/composer /usr/local/bin/composer
+COPY --from=ghcr.io/astral-sh/uv:latest@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /usr/local/bin/
 
 RUN printf '%s\n' '^api\.anthropic\.com$' > /etc/tinyproxy/allow \
     && printf '%s\n' \
