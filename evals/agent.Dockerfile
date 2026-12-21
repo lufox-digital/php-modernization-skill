@@ -18,7 +18,7 @@ RUN apt-get update \
         ca-certificates git python3 ripgrep tinyproxy unzip \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e /usr/bin/composer /usr/local/bin/composer
 COPY --from=ghcr.io/astral-sh/uv:latest@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /usr/local/bin/
 
 RUN printf '%s\n' '^api\.anthropic\.com$' > /etc/tinyproxy/allow \
