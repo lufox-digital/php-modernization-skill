@@ -11,7 +11,7 @@
 # /etc/tinyproxy/allow only.
 #
 #   docker build -t php-modernization-evals -f evals/agent.Dockerfile evals
-FROM php:8.6-cli@sha256:e07e7ea88a64660705bd6e63c6d2386d56fa8bc969e3d3be1eb2702e287c7903
+FROM php:8.6-cli@sha256:a0db6ef9e38b73a8f87ea30c1797bbb7425f4213488c98d43a25d989916b0a50
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
