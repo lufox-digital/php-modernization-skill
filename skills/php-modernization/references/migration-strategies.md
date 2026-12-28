@@ -265,6 +265,58 @@ Pick the update scope from what changed in `composer.json`:
   a hand edit to `composer.json`. It does not resolve the edited requirements,
   so it cannot stand in for either update above.
 
+### Updating a public package without access to a private repository
+
+Composer loads every entry of `repositories` before it resolves. So
+`composer update <vendor>/<package>` fails when a private repository is down or
+refuses your login, also for a package that comes from Packagist. Repair the
+access if you can. If you cannot, run the update in a copy without the private
+repositories. A targeted update keeps every other package at its lock entry, so
+the private packages need no repository.
+
+This works only when the update changes nothing in `composer.json` and when
+`composer validate --no-check-publish` reports no outdated lock before you start.
+
+```bash
+pkg='<vendor>/<package>'
+# must print https://packagist.org/downloads/ - on any other value stop, because
+# the package does not come from Packagist
+jq -r --arg p "$pkg" '(.packages + ."packages-dev")[]
+  | select(.name == $p) | ."notification-url"' composer.lock
+
+work=$(mktemp -d)
+jq '.repositories = []' composer.json > "$work/composer.json"
+cp composer.lock "$work/composer.lock"
+composer update "$pkg" --working-dir="$work" --no-install --no-scripts \
+  --no-plugins --ignore-platform-req='ext-*'
+
+# repositories is part of the content-hash, so put the old hash back
+old=$(jq -r '."content-hash"' composer.lock)
+new=$(jq -r '."content-hash"' "$work/composer.lock")
+sed "s/\"content-hash\": \"$new\"/\"content-hash\": \"$old\"/" \
+  "$work/composer.lock" > "$work/new.lock"
+
+# every changed line must be a package that you meant to update
+list() { jq -r '(.packages + ."packages-dev")[]
+  | .name + " " + .version + " " + (.dist.reference // "")' "$1" | sort; }
+list composer.lock > "$work/before"
+list "$work/new.lock" > "$work/after"
+diff "$work/before" "$work/after"
+```
+
+When the new version needs a newer dependency, Composer stops and names
+`--with-all-dependencies`. Repeat the update with `-w`. The diff then shows these
+dependencies too, and the first command must print the Packagist address for each
+of them.
+
+Do not use the result when the diff adds a package. A new package comes from
+Packagist here, also when your private repository serves one with the same name.
+
+When the diff is right, run `cp "$work/new.lock" composer.lock` and then
+`composer validate --no-check-publish`, which must not report an outdated lock.
+The proof is a `composer install` in a place that reaches the private repository,
+for example the project's pipeline.
+
 ### Resolving a `composer.lock` conflict
 
 Never merge `composer.lock` by hand: its `content-hash` and package set must
