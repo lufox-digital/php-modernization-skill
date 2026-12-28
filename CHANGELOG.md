@@ -11,6 +11,13 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-28
+
+### Added
+
+- `migration-strategies.md`: how to update one package from Packagist when a
+  private Composer repository of the project is down or refuses the login.
+
 ## [2.1.1] - 2026-12-18
 
 ### Added
@@ -328,7 +335,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/netresearch/php-modernization-skill/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.2...v2.0.0
