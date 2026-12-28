@@ -279,10 +279,12 @@ This works only when the update changes nothing in `composer.json` and when
 
 ```bash
 pkg='<vendor>/<package>'
-# must print https://packagist.org/downloads/ - on any other value stop, because
-# the package does not come from Packagist
+# both commands must print the same repository address - if not, stop: the
+# installed package is not the one that Packagist has under this name
 jq -r --arg p "$pkg" '(.packages + ."packages-dev")[]
-  | select(.name == $p) | ."notification-url"' composer.lock
+  | select(.name == $p) | .source.url' composer.lock
+curl -sSf "https://repo.packagist.org/p2/$pkg.json" \
+  | jq -r --arg p "$pkg" '.packages[$p][0].source.url'
 
 work=$(mktemp -d)
 jq '.repositories = []' composer.json > "$work/composer.json"
@@ -304,10 +306,11 @@ list "$work/new.lock" > "$work/after"
 diff "$work/before" "$work/after"
 ```
 
-When the new version needs a newer dependency, Composer stops and names
-`--with-all-dependencies`. Repeat the update with `-w`. The diff then shows these
-dependencies too, and the first command must print the Packagist address for each
-of them.
+The diff must show the version you want. If it does not, or if Composer stops and
+names `--with-all-dependencies`, a dependency has to move too. Repeat the update
+with `-w`, or with `-W` when that dependency is also a requirement in your own
+`composer.json`. The diff then shows these dependencies, and the two address
+commands must agree for each of them.
 
 Do not use the result when the diff adds a package. A new package comes from
 Packagist here, also when your private repository serves one with the same name.
