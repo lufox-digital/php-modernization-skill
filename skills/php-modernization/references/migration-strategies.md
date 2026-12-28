@@ -274,13 +274,15 @@ access if you can. If you cannot, run the update in a copy without the private
 repositories. A targeted update keeps every other package at its lock entry, so
 the private packages need no repository.
 
-This works only when the update changes nothing in `composer.json` and when
-`composer validate --no-check-publish` reports no outdated lock before you start.
+This works only for a package that your project takes from Packagist, not for one
+that a private repository serves, patched copies included. It also needs an update
+that changes nothing in `composer.json`, and `composer validate --no-check-publish`
+must report no outdated lock before you start.
 
 ```bash
 pkg='<vendor>/<package>'
-# both commands must print the same repository address - if not, stop: the
-# installed package is not the one that Packagist has under this name
+# both commands must print the same repository address, and not null - if not,
+# stop: the installed package is not the one that Packagist has under this name
 jq -r --arg p "$pkg" '(.packages + ."packages-dev")[]
   | select(.name == $p) | .source.url' composer.lock
 curl -sSf "https://repo.packagist.org/p2/$pkg.json" \
@@ -307,10 +309,11 @@ diff "$work/before" "$work/after"
 ```
 
 The diff must show the version you want. If it does not, or if Composer stops and
-names `--with-all-dependencies`, a dependency has to move too. Repeat the update
-with `-w`, or with `-W` when that dependency is also a requirement in your own
-`composer.json`. The diff then shows these dependencies, and the two address
-commands must agree for each of them.
+names `--with-all-dependencies`, a dependency has to move too. Repeat everything
+from the line `work=$(mktemp -d)` on, with `-w` in the update, or with `-W` when
+that dependency is also a requirement in your own `composer.json`. The new diff
+then shows these dependencies, and the two address commands must agree for each
+of them.
 
 Do not use the result when the diff adds a package. A new package comes from
 Packagist here, also when your private repository serves one with the same name.
