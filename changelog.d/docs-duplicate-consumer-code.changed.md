@@ -1,0 +1,1 @@
+- `references/public-api-inventory.md`: before a library function is dropped for lack of callers, the consuming repositories are searched for their own copy of the same work. Such a copy counts as a consumer.

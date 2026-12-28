@@ -53,6 +53,11 @@ signal than one its production code imports, so keep the two apart.
   consumers are meant to call, a test double shipped for them — have no in-repo
   caller by construction. A declared extension point without an adopter is a
   deliberate publication. Keep both out of the `@internal` and remove lists.
+- **A consumer's own copy of the work counts as a consumer.** A consuming
+  repository can hold code that does what the library function does, and no
+  search for the function's name finds it. Before you drop a function for lack
+  of callers, search the consuming repositories for that work, for example for a
+  literal, a regular expression or a core call from the function's body.
 
 ## 4. Diff in the other direction too
 
