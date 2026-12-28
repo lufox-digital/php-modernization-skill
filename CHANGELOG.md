@@ -220,7 +220,7 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
   netresearch/agent-system-evals, where this skill is part of the fleet under
   test ([#94]).
 
-[#94]: https://github.com/netresearch/php-modernization-skill/pull/94
+[#94]: https://github.com/lufox-digital/php-modernization-skill/pull/94
 
 ## [1.22.0] - 2026-08-08
 
@@ -335,27 +335,27 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.2...HEAD
-[2.1.2]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.1...v2.1.2
-[2.1.1]: https://github.com/netresearch/php-modernization-skill/compare/v2.1.0...v2.1.1
-[2.1.0]: https://github.com/netresearch/php-modernization-skill/compare/v2.0.0...v2.1.0
-[2.0.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.2...v2.0.0
-[1.25.2]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.1...v1.25.2
-[1.25.1]: https://github.com/netresearch/php-modernization-skill/compare/v1.25.0...v1.25.1
-[1.25.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.24.3...v1.25.0
-[1.24.3]: https://github.com/netresearch/php-modernization-skill/compare/v1.24.2...v1.24.3
-[1.24.2]: https://github.com/netresearch/php-modernization-skill/compare/v1.24.1...v1.24.2
-[1.24.1]: https://github.com/netresearch/php-modernization-skill/compare/v1.24.0...v1.24.1
-[1.24.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.6...v1.24.0
-[1.23.6]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.5...v1.23.6
-[1.23.5]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.4...v1.23.5
-[1.23.4]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.3...v1.23.4
-[1.23.3]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.2...v1.23.3
-[1.23.2]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.1...v1.23.2
-[1.23.1]: https://github.com/netresearch/php-modernization-skill/compare/v1.23.0...v1.23.1
-[1.23.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.22.3...v1.23.0
-[1.22.3]: https://github.com/netresearch/php-modernization-skill/compare/v1.22.2...v1.22.3
-[1.21.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.20.2...v1.21.0
-[1.19.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.18.0...v1.19.0
-[1.18.0]: https://github.com/netresearch/php-modernization-skill/compare/v1.15.1...v1.18.0
-[1.15.1]: https://github.com/netresearch/php-modernization-skill/releases/tag/v1.15.1
+[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.1...v2.1.2
+[2.1.1]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.0...v2.1.1
+[2.1.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.25.2...v2.0.0
+[1.25.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.25.1...v1.25.2
+[1.25.1]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.25.0...v1.25.1
+[1.25.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.24.3...v1.25.0
+[1.24.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.24.2...v1.24.3
+[1.24.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.24.1...v1.24.2
+[1.24.1]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.24.0...v1.24.1
+[1.24.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.6...v1.24.0
+[1.23.6]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.5...v1.23.6
+[1.23.5]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.4...v1.23.5
+[1.23.4]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.3...v1.23.4
+[1.23.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.2...v1.23.3
+[1.23.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.1...v1.23.2
+[1.23.1]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.23.0...v1.23.1
+[1.23.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.22.3...v1.23.0
+[1.22.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.22.2...v1.22.3
+[1.21.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.20.2...v1.21.0
+[1.19.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.18.0...v1.19.0
+[1.18.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v1.15.1...v1.18.0
+[1.15.1]: https://github.com/lufox-digital/php-modernization-skill/releases/tag/v1.15.1
