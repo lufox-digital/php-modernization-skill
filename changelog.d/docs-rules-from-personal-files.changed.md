@@ -1,3 +1,0 @@
-- `doctrine-modernization-edges.md`: use `transactional()`, because a `rollBack()` after a failed `commit()` replaces the first error.
-- `symfony-patterns.md`: a guard that skips a block compares every value that the block writes.
-- `core-rules.md`, `request-dtos.md`, `phpstan-compliance.md`: no silent change of an array signature, a page number moves into its range before a value object checks it while an identifier outside of it is refused, and no writing option before a check.

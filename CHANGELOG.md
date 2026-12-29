@@ -11,6 +11,15 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-29
+
+### Changed
+
+- `references/public-api-inventory.md`: before a library function is dropped for lack of callers, the consuming repositories are searched for their own copy of the same work. Such a copy counts as a consumer.
+- `doctrine-modernization-edges.md`: use `transactional()`, because a `rollBack()` after a failed `commit()` replaces the first error.
+- `symfony-patterns.md`: a guard that skips a block compares every value that the block writes.
+- `core-rules.md`, `request-dtos.md`, `phpstan-compliance.md`: no silent change of an array signature, a page number moves into its range before a value object checks it while an identifier outside of it is refused, and no writing option before a check.
+
 ## [2.1.2] - 2026-12-28
 
 ### Added
@@ -335,7 +344,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.0.0...v2.1.0
