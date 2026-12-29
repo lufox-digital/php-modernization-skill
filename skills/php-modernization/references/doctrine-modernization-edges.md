@@ -274,18 +274,23 @@ try {
     $work();
     $connection->commit();
 } catch (\Throwable $e) {
-    $connection->rollBack(); // throws NoActiveTransaction when commit() failed
+    $connection->rollBack(); // throws NoActiveTransaction when the database refused the commit
     throw $e;                // is never reached then
 }
 ```
 
-`commit()` lowers the nesting level also when it fails, so `rollBack()` finds no
-transaction and its own exception replaces the real one.
+`commit()` lowers the nesting level also when the database refuses it, so `rollBack()` finds
+no transaction and its own exception replaces the real one. Inside of another transaction,
+it rolls back that outer transaction instead. After `setRollbackOnly()`, `commit()` throws
+before it changes the level, and the block works as it looks.
+
 `$connection->transactional($work)` commits outside the guarded block and does not roll back
 after five errors that end a transaction: a rolled back transaction, a unique or a foreign
-key violation, a deadlock and a lost connection. For any other error of the commit it also
-throws `NoActiveTransaction`, and the first error is then in `getPrevious()` (read in
+key violation, a deadlock and a lost connection. For any other refusal by the database it
+has the same limit: at the outer level it throws `NoActiveTransaction` with the first error
+in `getPrevious()`, and inside of another transaction it rolls back the outer one (read in
 Doctrine DBAL 4.4.5, 4.5.1 and 4.6.0).
+
 In general, read how the library does a thing before you write the same pattern yourself.
 
 ## Summary
