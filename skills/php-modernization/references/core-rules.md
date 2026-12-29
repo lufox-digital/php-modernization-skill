@@ -12,6 +12,13 @@ When passing structured data, always use DTOs instead of arrays:
 // Good: public function createUser(CreateUserDTO $dto): UserDTO
 ```
 
+This holds for new code. A change of an existing array signature to a DTO breaks its
+callers, so it is a decision of its own and never a side effect of another change.
+
+For a helper over a row of Doctrine, use an open array shape:
+`array{uid: int, title: string, ...}`. `array<string, mixed>` brings back casts from
+`mixed`, and a closed shape refuses a row with more columns when `bleedingEdge.neon` is on.
+
 ## Enums Required
 
 When defining fixed value sets, always use backed enums instead of constants:

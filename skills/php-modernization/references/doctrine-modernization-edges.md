@@ -264,6 +264,35 @@ class User
 
 `private function __construct()` works in some Doctrine versions but is fragile. Stick with `protected` for compatibility. If a future Doctrine version requires `public`, the change is mechanical.
 
+## Transactions: Use `transactional()`
+
+A block of your own hides the first error:
+
+```php
+$connection->beginTransaction();
+try {
+    $work();
+    $connection->commit();
+} catch (\Throwable $e) {
+    $connection->rollBack(); // throws NoActiveTransaction when the database refused the commit
+    throw $e;                // is never reached then
+}
+```
+
+`commit()` lowers the nesting level also when the database refuses it, so `rollBack()` finds
+no transaction and its own exception replaces the real one. Inside of another transaction,
+it rolls back that outer transaction instead. After `setRollbackOnly()`, `commit()` throws
+before it changes the level, and the block works as it looks.
+
+`$connection->transactional($work)` commits outside the guarded block and does not roll back
+after five errors that end a transaction: a rolled back transaction, a unique or a foreign
+key violation, a deadlock and a lost connection. For any other refusal by the database it
+has the same limit: at the outer level it throws `NoActiveTransaction` with the first error
+in `getPrevious()`, and inside of another transaction it rolls back the outer one (read in
+Doctrine DBAL 4.4.5, 4.5.1 and 4.6.0).
+
+In general, read how the library does a thing before you write the same pattern yourself.
+
 ## Summary
 
 The PHP modernization patterns most likely to collide with Doctrine are: `final`, `readonly`, constructor-based validation, and immutable collections. Apply each modern pattern at the right boundary:
