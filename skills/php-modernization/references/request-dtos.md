@@ -406,6 +406,12 @@ The string-based approach works without additional extensions, making it suitabl
 - Environments where bcmath isn't installed
 - TYPO3 extensions aiming for minimal dependencies
 
+A value object that checks its range throws in its constructor. Outside of the `try` block of
+the controller, the client then gets a 500 that it cannot read. For a page number or a limit,
+move the value into the allowed range before you build the object. Never do this with an
+identifier, an amount or a date, because the result is another record. Refuse such a value
+with a 4xx, or build the object inside the `try` block.
+
 ## Safe Date Handling
 
 ### A nonexistent date rolls over instead of throwing

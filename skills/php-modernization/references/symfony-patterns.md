@@ -436,6 +436,22 @@ final class NotificationService
 }
 ```
 
+## Skip a Repeated Setup Only When Every Value Matches
+
+A guard that skips a block has to compare every value that the block writes. This one
+compares one value and skips two:
+
+```php
+// Wrong: `user` keeps its old value when a caller changed only the user
+if (($twig->getGlobals()['env'] ?? null) === $env) {
+    return;
+}
+$twig->addGlobal('env', $env);
+$twig->addGlobal('user', $user);
+```
+
+Compare `env` and `user`, or leave the guard out.
+
 ## Spawning a PHP subprocess (`Process` component)
 
 `\PHP_BINARY` is an **empty string under a non-CLI SAPI** (Apache `mod_php`,

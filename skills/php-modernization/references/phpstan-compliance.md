@@ -531,6 +531,10 @@ includes:
 
 Generate the baseline when adopting PHPStan or raising the level, not to tidy up after fixing errors. `--generate-baseline` rewrites the whole file from the current findings: every error introduced since the last run is silently absorbed instead of failing the build, and the diff mixes removed entries with added ones so nobody can review it. Never chain `--generate-baseline` in front of a verification run — the verification then checks against the baseline it just wrote.
 
+The same holds for every option that writes the expected result: `--update-snapshots` in a
+snapshot test, `--accept`, and `-w` or `--write` of a formatter. Do not put one of them in
+front of a check, because the check then compares with what was just written.
+
 ### Finding Stale Baseline Entries
 
 Fixed errors leave stale entries behind. To list them without touching the baseline, run PHPStan once with `reportUnmatchedIgnoredErrors` switched on through a scratch config **outside the repository**:
