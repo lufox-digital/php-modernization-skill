@@ -11,6 +11,12 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-31
+
+### Added
+
+- `symfony-patterns.md`: how long a web request may wait for another system. A second request of the same session waits in `session_start()`, and builds with Zend Max Execution Timers count that wait for `max_execution_time`.
+
 ## [2.1.4] - 2026-12-31
 
 ### Fixed
@@ -352,7 +358,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.4...HEAD
+[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.1...v2.1.2
