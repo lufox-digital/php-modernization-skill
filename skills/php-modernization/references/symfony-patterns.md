@@ -495,6 +495,106 @@ unchanged; it only differs where the constant would have been empty. Handle the
 `false` return — a container without a CLI binary on `PATH` is a real
 possibility. Never hardcode `/usr/bin/php`: the path varies across base images.
 
+## Time Limit for a Call to Another System
+
+A web request that calls another system has to end that call itself, before PHP ends the request. Count the limit
+from the start of the request, not only from the start of the call. A second request of the same session first waits
+in `session_start()` until the first one ends: the `files` handler locks the session, and so does `PdoSessionHandler`
+with its default settings.
+
+The build decides whether PHP counts this wait for `max_execution_time`. `php -i` shows it, for php-fpm
+`php-fpm -i`:
+
+| Zend Max Execution Timers | PHP counts | Waiting for the session, `sleep()`, a slow answer |
+|---|---|---|
+| `enabled` (default of thread-safe builds on Linux since PHP 8.3) | elapsed time | counts |
+| `disabled`, on Linux | CPU time | does not count |
+
+Measured with php-fpm, the `files` handler and `max_execution_time = 4`: the second request waited 2.5 seconds in
+`session_start()` and then 2 seconds in `sleep()`. PHP 8.6.1 with the timers ended it after 4.0 seconds with `Maximum
+execution time of 4 seconds exceeded`. PHP 8.4.29 without them answered after 4.5 seconds.
+
+**Rule:** the call ends at the earlier of two moments: now plus the limit of the call, or the start of the main
+request plus a limit below `max_execution_time`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service;
+
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+final class RemoteBookingNotTried extends \RuntimeException {}
+
+final readonly class RemoteBooking
+{
+    private const CALL_LIMIT = 20.0;
+
+    // max_execution_time is 30: 5 seconds stay for the work after the call.
+    private const REQUEST_LIMIT = 25.0;
+
+    public function __construct(
+        private HttpClientInterface $client,
+        private RequestStack $requestStack,
+    ) {}
+
+    public function save(array $entry): int
+    {
+        $now = microtime(true);
+        $start = $this->requestStack->getMainRequest()?->server->get('REQUEST_TIME_FLOAT') ?? $now;
+        $seconds = min(self::CALL_LIMIT, (float) $start + self::REQUEST_LIMIT - $now);
+
+        if ($seconds < 1.0) {
+            throw new RemoteBookingNotTried('No time left for the call, nothing was sent.');
+        }
+
+        return $this->client->request('POST', 'https://remote.example/bookings', [
+            'json' => $entry,
+            'max_duration' => $seconds,
+        ])->getStatusCode();
+    }
+}
+```
+
+- Use `max_duration`. The option `timeout` limits only the time without any data. A `max_duration` of 0 or less means no
+  limit, so refuse the call before the value gets there.
+- Compute the seconds again before each call. All calls of one request share its limit.
+- A call that ran into the limit can still have worked on the other side. Tell the user that, and do not repeat a
+  write blindly.
+- Keep the rule on a build that counts CPU time too: `request_terminate_timeout` of php-fpm and the timeout of a proxy
+  count elapsed time.
+- In a worker that serves many requests (FrankenPHP worker mode, Swoole), check first that `REQUEST_TIME_FLOAT` is the
+  start of the current request.
+- The rule does not help when the wait for the session alone is longer than `max_execution_time`. PHP reports the
+  error then as soon as it has the lock (measured: after 6.5 seconds with a limit of 4).
+
+**Test it with two requests of one session**, on the build that runs in production. The first one holds the session. The
+second one starts meanwhile and calls a stub that answers only after `max_execution_time`. The second one has to end
+with the answer of your code and not with the error of PHP: at about the limit of the request (allow half a second), or,
+when the wait alone is longer than that, as soon as it has the session.
+
+- The second request has to wait longer than `max_execution_time` minus the limit of the call, and shorter than
+  `max_execution_time`. In the example that is between 10 and 30 seconds. A shorter wait passes without the rule too.
+  From 24 seconds on, the code refuses the call instead of ending it.
+- Run the test once with `max_duration` fixed at the limit of the call. On a build with the timers, the error of PHP has
+  to come. On a build that counts CPU time it does not come, and the second request takes longer than the limit of the
+  request.
+
+**The other way** is to release the session before the call:
+
+```php
+$session = $request->getSession();
+if ($session->isStarted()) {
+    $session->save();
+}
+```
+
+The price: requests of one login then run at the same time, so two clicks on "Save" reach your code together. The next
+access to the session in the same request locks it again.
+
 ## Security Configuration
 
 ```php

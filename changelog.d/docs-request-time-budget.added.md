@@ -1,0 +1,1 @@
+- `symfony-patterns.md`: how long a web request may wait for another system. A second request of the same session waits in `session_start()`, and builds with Zend Max Execution Timers count that wait for `max_execution_time`.
