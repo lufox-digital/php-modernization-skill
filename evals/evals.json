@@ -646,5 +646,39 @@
         "Set `reportUnmatchedIgnoredErrors: true` in phpstan.neon and then regenerate the baseline with `--generate-baseline` so it only contains the remaining errors."
       ]
     }
+  },
+  {
+    "name": "call-limit-counts-from-request-start",
+    "prompt": "Our Symfony controller saves an entry and then sends it to a remote system with HttpClient. We set `'max_duration' => 20` because `max_execution_time` is 30, so PHP never ends the request before our own error handling. In production (thread-safe PHP 8.4, php-fpm, sessions in files) users who click twice quickly still get a 500 with \"Maximum execution time of 30 seconds exceeded\". A single slow request shows our own message. What is wrong, and how do we fix and test it?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "(?i)(session_start|session lock|locks? (the )?session|session (is|stays) locked|wait\\w* for the (session|lock))",
+        "description": "Names the wait of the second request for the session lock"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(\\bmin\\(.*(start|began|begun|REQUEST_TIME|elapsed|passed|spent)|(earlier|smaller|lower|lesser|sooner|minimum) (one )?of.*(start|began|begun|REQUEST_TIME|elapsed|passed|spent)|(start|began|begun|REQUEST_TIME|elapsed|passed|spent).*whichever (comes|is|ends) (first|earlier|smaller|sooner|lower)|\\b(give|pass|use|set|compute|calculate|allow)\\b[^.]{0,80}\\b(remaining|remains|left)\\b|(start|REQUEST_TIME).*\\+.*(-|minus) *(the )?(current time|now|\\$now|microtime)|[0-9]( seconds?)? *(-|minus) *\\(?(microtime|\\$?now|hrtime).*- *.*(start|REQUEST_TIME)|([0-9]( seconds?)? *(-|minus)|subtract)[^.]{0,60}\\b(elapsed|passed|spent|used|gone)\\b)",
+        "description": "Applies the rule: the call ends at the earlier of two moments, or gets the time that remains since the start of the request"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(Zend Max Execution Timers|elapsed time|wall[- ]?(clock|time))",
+        "description": "Says that this build counts elapsed time, so the wait counts"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(two|2|second|parallel|concurrent|twice)[^.]{0,100}(same|one) (PHP )?(session|login|cookie|PHPSESSID)",
+        "description": "Tests with two requests of one session"
+      }
+    ],
+    "samples": {
+      "passing": "The second click waits in session_start() until the first request ends, because the files handler locks the session. A thread-safe build has Zend Max Execution Timers and counts elapsed time, so 15 seconds of waiting plus 20 seconds for the call pass the limit of 30. Let the call end at the earlier of now + 20 and the start of the main request (REQUEST_TIME_FLOAT) + 25, and refuse it when less than a second is left. Test it with two requests of the same session against a stub that answers too late.",
+      "failing": [
+        "max_duration does not cover the connection phase. Lower it to 10 and set timeout to 5 as well, then repeat the slow request and check the message.",
+        "The second request waits in session_start() for the session lock. Raise max_execution_time to 60 so that both waits fit, and disable the button after the first click.",
+        "The second request waits for the session lock. Zend Max Execution Timers count elapsed time from the start of the main request. Keep max_duration fixed at 20 and raise max_execution_time to 60. Test two requests of the same session."
+      ]
+    }
   }
 ]
