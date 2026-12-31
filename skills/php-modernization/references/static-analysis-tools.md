@@ -303,7 +303,6 @@ modern shape is to let Rector read installed versions from `composer.lock`:
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 use Rector\Symfony\Set\SymfonySetList;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
@@ -316,8 +315,8 @@ return RectorConfig::configure()
     ->withSkip([
         __DIR__ . '/src/Kernel.php',
     ])
+    ->withPhpSets()                            // PHP version from composer.json's php constraint
     ->withSets([
-        LevelSetList::UP_TO_PHP_85,        // bump alongside composer.json's php constraint
         SetList::CODE_QUALITY,
         SetList::DEAD_CODE,
         SetList::TYPE_DECLARATION,
@@ -359,7 +358,7 @@ vendor/bin/rector process --clear-cache
 
 | Set | Purpose |
 |-----|---------|
-| `LevelSetList::UP_TO_PHP_85` | PHP version upgrade — bump alongside `composer.json`'s `php` constraint; available from Rector 2.4+ |
+| `withPhpSets()` (a method of the config, not a set) | PHP version upgrade, up to the lowest version that `composer.json`'s `php` constraint allows, plus the rules that a required `symfony/polyfill-php*` package covers |
 | `SetList::CODE_QUALITY` | Improve code quality |
 | `SetList::DEAD_CODE` | Remove unused code |
 | `SetList::TYPE_DECLARATION` | Add type declarations |
@@ -374,9 +373,26 @@ file:
 - `PHP_52` to `PHP_86`: use `withPhpSets()` or `withPhpLevel()`.
 - `NAMING` (empty before its removal) and `PHP_POLYFILLS`.
 
-If your installed Rector predates 2.4, the upper `UP_TO_PHP_*` constant
-will be `UP_TO_PHP_84` or lower — check `vendor/rector/rector/src/Set/ValueObject/LevelSetList.php`
-for what's actually available.
+From Rector 2.6.2 on, no set for a single version of PHPUnit or Symfony exists
+(`PHPUnitSetList::PHPUNIT_100`, `SymfonySetList::SYMFONY_64`). A config that
+names one stops with the same error: use `withComposerBased()`.
+
+Load the PHP rules with `withPhpSets()`, never with
+`LevelSetList::UP_TO_PHP_*`. From Rector 2.9.7 on, every one of these constants
+points to an empty set: the run passes, prints only the warning `The
+"LevelSetList::UP_TO_PHP_*" sets are deprecated and no longer contain any
+rules`, and checks no PHP rule.
+
+Without an argument, `withPhpSets()` stops with an error when `composer.json`
+names no PHP version. To set the version by hand, use both methods:
+`->withPhpVersion(PhpVersion::PHP_83)->withPhpSets(php83: true)`. The argument
+alone does not set the PHP version. With `php83: true` and `"php": "^8.2"`,
+Rector 2.9.8 leaves out typed class constants, but it inserts `json_validate()`,
+also when no polyfill is required. So do not name a version above the one that
+`composer.json` allows.
+
+A config written as a closure (`static function (RectorConfig $rectorConfig)`)
+loads the rules with `(RectorConfig::configure()->withPhpSets())($rectorConfig);`.
 
 ### CI Integration
 
