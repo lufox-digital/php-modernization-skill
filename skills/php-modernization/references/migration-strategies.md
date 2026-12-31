@@ -59,9 +59,7 @@ php -d error_reporting=E_ALL \
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
-use Rector\Symfony\Set\SymfonySetList;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -71,13 +69,13 @@ return RectorConfig::configure()
     ->withSkip([
         __DIR__ . '/src/Kernel.php',
     ])
+    ->withPhpSets()                     // PHP version from composer.json
     ->withSets([
-        LevelSetList::UP_TO_PHP_83,
         SetList::CODE_QUALITY,
         SetList::DEAD_CODE,
         SetList::TYPE_DECLARATION,
-        SymfonySetList::SYMFONY_64,
-    ]);
+    ])
+    ->withComposerBased(symfony: true); // rules for the installed Symfony version, Rector 2.0.7+
 ```
 
 ### Targeted Upgrades

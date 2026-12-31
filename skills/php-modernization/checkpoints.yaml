@@ -151,19 +151,22 @@ mechanical:
 
   # PM-10/11/12: a project that requires the shared Rector config of
   # netresearch/typo3-ci-workflows (config/rector/rector.php) gets
-  # SetList::CODE_QUALITY, SetList::DEAD_CODE and LevelSetList::UP_TO_PHP_82
-  # from it unconditionally (lines 95-104 at v1.5.0 and v1.12.0). The project
-  # file names none of them, and .Build/ is empty before `composer install`,
-  # so the require itself is accepted, but not inside a comment line (same
-  # line prefix as PM-05). The match is line-based: a require whose path
-  # continues on the next line is not seen. PM-10 needs `LevelSetList::`, a
-  # use of the class; its `use` import alone applies no set.
+  # SetList::CODE_QUALITY, SetList::DEAD_CODE and, from v2.4.0 on, the PHP rules
+  # through withPhpSets() from it unconditionally. The project file names none
+  # of them, and .Build/ is empty before `composer install`, so the require
+  # itself is accepted, but not inside a comment line (same line prefix as
+  # PM-05). The match is line-based: a require whose path continues on the next
+  # line is not seen. PM-10 does not accept
+  # LevelSetList::UP_TO_PHP_*: from Rector 2.9.7 on, each of these constants
+  # points to an empty set, and Rector then exits 0 without a PHP rule. The
+  # check does not see which version of the shared config is installed: a version
+  # before v2.4.0 loads these empty sets and passes PM-10 all the same.
   - id: PM-10
     type: regex
     target: "{rector.php,Build/rector.php,Build/rector/rector.php,Build/rector/config.php}"
-    pattern: "^[[:space:]]*([^/#*[:space:];]([^;/#]|/[^/*;])*)?(LevelSetList::|require[^;]*netresearch/typo3-ci-workflows/config/rector/rector\\.php)"
+    pattern: "^[[:space:]]*([^/#*[:space:];]([^;/#]|/[^/*;])*)?(withPhp(Sets|Level)\\(|require[^;]*netresearch/typo3-ci-workflows/config/rector/rector\\.php)"
     severity: warning
-    desc: "Rector should use LevelSetList for PHP version upgrades"
+    desc: "Rector should load the PHP version rules with withPhpSets() or withPhpLevel(); LevelSetList::UP_TO_PHP_* is empty from Rector 2.9.7 on"
 
   - id: PM-11
     type: regex

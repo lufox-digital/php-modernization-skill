@@ -119,9 +119,9 @@
         "description": "Uses RectorConfig for configuration"
       },
       {
-        "type": "content_contains",
-        "value": "LevelSetList",
-        "description": "Uses LevelSetList for PHP version upgrades"
+        "type": "content_regex",
+        "value": "withPhp(Sets|Level)\\(",
+        "description": "Loads the PHP version rules with withPhpSets() or withPhpLevel()"
       },
       {
         "type": "content_regex",
@@ -133,7 +133,14 @@
         "value": "(CODE_QUALITY|CodeQuality)",
         "description": "Includes code quality rules"
       }
-    ]
+    ],
+    "samples": {
+      "passing": "<?php\n\nuse Rector\\Config\\RectorConfig;\nuse Rector\\Set\\ValueObject\\SetList;\n\nreturn RectorConfig::configure()\n    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests'])\n    ->withPhpSets(php83: true)\n    ->withSets([SetList::CODE_QUALITY, SetList::DEAD_CODE, SetList::TYPE_DECLARATION]);",
+      "failing": [
+        "<?php\n\nuse Rector\\Config\\RectorConfig;\nuse Rector\\Set\\ValueObject\\LevelSetList;\nuse Rector\\Set\\ValueObject\\SetList;\n\nreturn RectorConfig::configure()\n    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests'])\n    ->withSets([LevelSetList::UP_TO_PHP_83, SetList::CODE_QUALITY, SetList::DEAD_CODE, SetList::TYPE_DECLARATION]);",
+        "<?php\n\nuse Rector\\Config\\RectorConfig;\nuse Rector\\Set\\ValueObject\\SetList;\n\nreturn RectorConfig::configure()\n    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests'])\n    ->withSets([SetList::CODE_QUALITY, SetList::DEAD_CODE, SetList::TYPE_DECLARATION]);"
+      ]
+    }
   },
   {
     "name": "configure-php-cs-fixer",
