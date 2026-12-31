@@ -11,6 +11,14 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-31
+
+### Fixed
+
+- Rector: the examples in `static-analysis-tools.md` and `migration-strategies.md` load the PHP rules with `withPhpSets()`. From Rector 2.9.7 on, every `LevelSetList::UP_TO_PHP_*` constant points to an empty set, so a config that uses it checks no PHP rule and still passes.
+- Checkpoint PM-10 accepts `withPhpSets()` and `withPhpLevel()` and reports a config that has only `LevelSetList::UP_TO_PHP_*`. It demanded that constant before.
+- `migration-strategies.md`: the Rector example uses `withComposerBased(symfony: true)`, because the constant `SymfonySetList::SYMFONY_64` does not exist from Rector 2.6.2 on.
+
 ## [2.1.3] - 2026-12-29
 
 ### Changed
@@ -344,7 +352,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.3...HEAD
+[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.0...v2.1.1
