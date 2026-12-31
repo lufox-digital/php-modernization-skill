@@ -1,3 +1,0 @@
-- Rector: the examples in `static-analysis-tools.md` and `migration-strategies.md` load the PHP rules with `withPhpSets()`. From Rector 2.9.7 on, every `LevelSetList::UP_TO_PHP_*` constant points to an empty set, so a config that uses it checks no PHP rule and still passes.
-- Checkpoint PM-10 accepts `withPhpSets()` and `withPhpLevel()` and reports a config that has only `LevelSetList::UP_TO_PHP_*`. It demanded that constant before.
-- `migration-strategies.md`: the Rector example uses `withComposerBased(symfony: true)`, because the constant `SymfonySetList::SYMFONY_64` does not exist from Rector 2.6.2 on.
