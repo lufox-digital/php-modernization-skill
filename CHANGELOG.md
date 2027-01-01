@@ -11,6 +11,12 @@ Section ordering within a release: **Added → Changed → Deprecated → Remove
 
 ## [Unreleased]
 
+## [2.1.6] - 2027-01-01
+
+### Changed
+
+- `symfony-patterns.md`: `max_duration` of the Symfony HttpClient does not limit the look-up of the host name. The page names the curl option that brings the limit back, its price, the versions that it needs, and that the look-up of `NoPrivateNetworkHttpClient` stays without a limit ([#259](https://github.com/lufox-digital/php-modernization-skill/pull/259)).
+
 ## [2.1.5] - 2026-12-31
 
 ### Added
@@ -358,7 +364,8 @@ This entry collects the cumulative work landed on `main` after the v1.15.1 tag �
 
 (historical — pre-CHANGELOG)
 
-[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.5...HEAD
+[Unreleased]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.6...HEAD
+[2.1.6]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/lufox-digital/php-modernization-skill/compare/v2.1.2...v2.1.3
