@@ -561,6 +561,12 @@ final readonly class RemoteBooking
 
 - Use `max_duration`. The option `timeout` limits only the time without any data. A `max_duration` of 0 or less means no
   limit, so refuse the call before the value gets there.
+- `max_duration` does not limit the look-up of the host name. When the DNS servers do not answer, curl waits for its
+  resolver, at the latest when PHP releases the response and the client: a limit of 5 seconds took 20 seconds (curl
+  8.14.1 and 8.18.0). With `CurlHttpClient`, the option `'extra' => ['curl' => [\CURLOPT_QUICK_EXIT => true]]` brought it
+  to 5.0 seconds. The constant needs PHP 8.3 or later, built with curl 7.87 or later, so ask
+  `\defined('CURLOPT_QUICK_EXIT')` first. The price: curl then leaves its resolver thread behind, which lives on for some
+  seconds in a process that goes on running.
 - Compute the seconds again before each call. All calls of one request share its limit.
 - A call that ran into the limit can still have worked on the other side. Tell the user that, and do not repeat a
   write blindly.
